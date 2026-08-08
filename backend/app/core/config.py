@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     LLM_API_KEY: Optional[str] = None
     LLM_MODEL: str = "gpt-4o-mini" # default model
 
+    # Breeth Memory Configuration
+    BREETH_API_KEY: Optional[str] = None
+    BREETH_GROUP_ID: str = "interview-pilot"
+
+    # Orchestrator Configuration
+    MAX_FOLLOWUPS_PER_QUESTION: int = 2
+
     model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore")
 
 settings = Settings()

@@ -1,5 +1,8 @@
 from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
 from pydantic import BaseModel, Field
+
+from app.models.interview_plan import InterviewPlan
 
 class Message(BaseModel):
     role: str
@@ -7,24 +10,32 @@ class Message(BaseModel):
 
 class InterviewState(BaseModel):
     session_id: str
+    candidate_id: str
     candidate: Dict[str, Any]
+    interview_plan: Optional[InterviewPlan] = None
     conversation_history: List[Message] = Field(default_factory=list)
     questions_asked: List[str] = Field(default_factory=list)
     answers: List[str] = Field(default_factory=list)
     evaluations: List[Dict[str, Any]] = Field(default_factory=list)
     covered_curriculum_days: List[int] = Field(default_factory=list)
     current_question: Optional[str] = None
+    current_question_context: Optional[Dict[str, Any]] = None
     question_count: int = 0
+    current_planned_index: int = 0
+    follow_up_count: int = 0
+    status: str = "active"
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    completed_at: Optional[str] = None
     done_status: bool = False
 
 class SessionStore:
     def __init__(self):
         self._store: Dict[str, InterviewState] = {}
 
-    def create_session(self, session_id: str, candidate: dict) -> InterviewState:
+    def create_session(self, session_id: str, candidate_id: str, candidate: dict) -> InterviewState:
         if session_id in self._store:
             raise ValueError(f"Session {session_id} already exists.")
-        state = InterviewState(session_id=session_id, candidate=candidate)
+        state = InterviewState(session_id=session_id, candidate_id=candidate_id, candidate=candidate)
         self._store[session_id] = state
         return state
 

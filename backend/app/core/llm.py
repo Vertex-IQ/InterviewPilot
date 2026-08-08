@@ -79,4 +79,20 @@ class LLMService:
         provider = self._get_provider()
         return await provider.generate(prompt)
 
+    async def health_check(self) -> dict:
+        """
+        Sends a minimal, inexpensive request to verify the LLM connection.
+        Returns a dict with 'status' and 'response' on success.
+        Raises LLMServiceError on failure.
+        """
+        try:
+            response = await self.generate(
+                "Respond with exactly: InterviewPilot connection successful"
+            )
+            return {"status": "ok", "response": response.strip()}
+        except LLMServiceError:
+            raise
+        except Exception:
+            raise LLMServiceError("LLM health check failed unexpectedly.") from None
+
 llm_service = LLMService()
