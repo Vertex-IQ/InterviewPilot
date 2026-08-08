@@ -66,6 +66,26 @@ class InterviewOrchestrator:
         state = session_store.create_session(session_id, candidate_id, candidate)
         state.interview_plan = plan
 
+        # 2b. Retrieve long-term Breeth memories for candidate context
+        if self.breeth_service.enabled:
+            try:
+                topics = [pq.topic for pq in plan.planned_questions[:4]]
+                query = f"candidate performance strengths weaknesses {' '.join(topics)}"
+                memories = await self.breeth_service.retrieve_memories(
+                    candidate_id=candidate_id,
+                    query=query,
+                    limit=5,
+                )
+                if memories:
+                    state.candidate_memory = [
+                        mem.get("content", "") for mem in memories if mem.get("content")
+                    ]
+                    logger.info("Candidate memory retrieved for %s (%d items)", candidate_id, len(state.candidate_memory))
+                else:
+                    logger.info("No prior candidate memory found for %s", candidate_id)
+            except Exception as e:
+                logger.warning("Breeth memory retrieval failed for %s, continuing without memory: %s", candidate_id, e)
+
         # 3. Generate first question
         first_planned = plan.planned_questions[0]
         try:
@@ -183,6 +203,32 @@ class InterviewOrchestrator:
                 state.status = "completed"
                 state.done_status = True
                 state.completed_at = datetime.now(timezone.utc).isoformat()
+
+                # Store concise final summary to Breeth long-term memory
+                if self.breeth_service.enabled:
+                    try:
+                        all_strengths = []
+                        all_weaknesses = []
+                        for ev in state.evaluations:
+                            all_strengths.extend(ev.get("strengths", []))
+                            all_weaknesses.extend(ev.get("weaknesses", []))
+                        summary_parts = []
+                        if all_strengths:
+                            summary_parts.append("Strengths: " + "; ".join(all_strengths[:5]))
+                        if all_weaknesses:
+                            summary_parts.append("Areas for improvement: " + "; ".join(all_weaknesses[:5]))
+                        summary_parts.append(f"Questions answered: {len(state.answers)}")
+                        summary_content = ". ".join(summary_parts)
+                        await self.breeth_service.store_memory(
+                            candidate_id=state.candidate_id,
+                            session_id=session_id,
+                            memory_type="interview_summary",
+                            content=summary_content,
+                        )
+                        logger.info("Final interview summary stored to Breeth for %s", state.candidate_id)
+                    except Exception as e:
+                        logger.warning("Failed to store final interview summary to Breeth: %s", e)
+
                 session_store.update_session(state)
                 return {"reply": "Thank you, this concludes our technical interview.", "done": True}
 

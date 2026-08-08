@@ -26,6 +26,7 @@ class InterviewState(BaseModel):
     status: str = "active"
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     completed_at: Optional[str] = None
+    candidate_memory: List[str] = Field(default_factory=list)
     done_status: bool = False
 
 class SessionStore:

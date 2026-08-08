@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useNavigate } from "../lib/router"
 import { Button } from "../components/ui/Button"
 import { AlertCircle } from "lucide-react"
@@ -14,6 +14,9 @@ import { AIStatus } from "../components/interview/AIStatus"
 import type { AIStatusType } from "../components/interview/AIStatus"
 
 import { mockInterviewEvaluator } from "../utils/mockInterviewEvaluator"
+import { env } from "../config/env"
+import { interviewService } from "../services/interviewService"
+import { ApiError } from "../services/api"
 
 type InterviewPhase = 
   | "loading"
@@ -38,8 +41,12 @@ const mockPlan = [
 export function InterviewPage() {
   const navigate = useNavigate()
   
+  // Candidate ID is used implicitly via closure or we can keep it as a ref if needed. 
+  // Wait, I am using `cid` directly in startInterview closure. So I don't need to store it in state if it's unused.
   const [, setCandidateId] = useState<string | null>(null)
+  const sessionIdRef = useRef<string>(crypto.randomUUID())
   const [phase, setPhase] = useState<InterviewPhase>("loading")
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   
   const [plannedIndex, setPlannedIndex] = useState(0)
   const [isFollowUp, setIsFollowUp] = useState(false)
@@ -53,60 +60,119 @@ export function InterviewPage() {
   
   const [showExitDialog, setShowExitDialog] = useState(false)
 
+  // Initialization
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const cid = params.get("candidateId")
     if (!cid) {
+      setErrorMessage("No valid candidate ID was provided.")
       setPhase("error")
       return
     }
     setCandidateId(cid)
     
-    const t = setTimeout(() => {
-      setPhase("question")
-    }, 800)
-    
-    return () => clearTimeout(t)
+    if (env.USE_MOCK_DATA) {
+      const t = setTimeout(() => {
+        setPhase("question")
+      }, 800)
+      return () => clearTimeout(t)
+    } else {
+      // Real API start
+      const startInterview = async () => {
+        try {
+          const res = await interviewService.startInterview(sessionIdRef.current, cid)
+          setCurrentQuestionText(res.reply)
+          setPhase("question")
+        } catch (error: any) {
+          if (error instanceof ApiError) {
+            setErrorMessage(error.message)
+          } else {
+            setErrorMessage("Unable to start the interview. Please try again.")
+          }
+          setPhase("error")
+        }
+      }
+      startInterview()
+    }
   }, [])
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setPhase("submitting")
     
-    setTimeout(() => {
-      setPhase("evaluating")
-      
+    if (env.USE_MOCK_DATA) {
       setTimeout(() => {
-        const evalResult = mockInterviewEvaluator(plannedIndex, followUpCount)
+        setPhase("evaluating")
         
+        setTimeout(() => {
+          const evalResult = mockInterviewEvaluator(plannedIndex, followUpCount)
+          
+          setPreviousAnswer(answer)
+          setAnswer("")
+
+          if (evalResult.needs_follow_up) {
+            setIsFollowUp(true)
+            setFollowUpCount(prev => prev + 1)
+            setCurrentQuestionText(evalResult.next_question_text || "")
+            setPhase("question")
+          } else {
+            setPhase("transitioning")
+            
+            setTimeout(() => {
+              setIsFollowUp(false)
+              setFollowUpCount(0)
+              setPreviousAnswer("")
+              
+              setCompletedTopics(prev => [...prev, mockPlan[plannedIndex].topic])
+              
+              if (plannedIndex + 1 >= mockPlan.length) {
+                setPhase("completed")
+              } else {
+                setPlannedIndex(prev => prev + 1)
+                setCurrentQuestionText(mockPlan[plannedIndex + 1].q)
+                setPhase("question")
+              }
+            }, 1500)
+          }
+        }, 2000)
+      }, 300)
+    } else {
+      // Real API continue
+      setPhase("evaluating")
+      try {
+        const res = await interviewService.submitAnswer(sessionIdRef.current, answer)
         setPreviousAnswer(answer)
         setAnswer("")
-
-        if (evalResult.needs_follow_up) {
-          setIsFollowUp(true)
-          setFollowUpCount(prev => prev + 1)
-          setCurrentQuestionText(evalResult.next_question_text || "")
-          setPhase("question")
+        
+        if (res.done) {
+          setPhase("completed")
+          if (res.feedback) {
+            sessionStorage.setItem("interview_feedback", JSON.stringify(res.feedback))
+          }
         } else {
+          // We assume it's just the next question as backend schema doesn't differentiate follow-up
           setPhase("transitioning")
-          
           setTimeout(() => {
             setIsFollowUp(false)
             setFollowUpCount(0)
             setPreviousAnswer("")
             
-            setCompletedTopics(prev => [...prev, mockPlan[plannedIndex].topic])
+            // Advance the sidebar logic safely
+            setCompletedTopics(prev => [...prev, mockPlan[Math.min(plannedIndex, mockPlan.length - 1)].topic])
+            setPlannedIndex(prev => Math.min(prev + 1, mockPlan.length - 1))
             
-            if (plannedIndex + 1 >= mockPlan.length) {
-              setPhase("completed")
-            } else {
-              setPlannedIndex(prev => prev + 1)
-              setCurrentQuestionText(mockPlan[plannedIndex + 1].q)
-              setPhase("question")
-            }
-          }, 1500)
+            setCurrentQuestionText(res.reply)
+            setPhase("question")
+          }, 800)
         }
-      }, 2000)
-    }, 300)
+      } catch (error: any) {
+        if (error instanceof ApiError) {
+          setErrorMessage(error.message)
+        } else {
+          setErrorMessage("We couldn't connect to the InterviewPilot server.")
+        }
+        setPhase("error")
+      }
+    }
   }
 
   if (phase === "error") {
@@ -116,7 +182,7 @@ export function InterviewPage() {
           <AlertCircle className="mx-auto h-8 w-8 text-destructive" />
           <h2 className="mt-4 text-xl font-bold text-foreground">Something went wrong</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Your interview could not continue. No valid candidate ID was provided.
+            {errorMessage || "Your interview could not continue."}
           </p>
           <div className="mt-6 flex gap-3 justify-center">
             <Button variant="outline" onClick={() => navigate("/candidates")}>Exit Interview</Button>
@@ -140,7 +206,7 @@ export function InterviewPage() {
     )
   }
 
-  const currentPlan = mockPlan[plannedIndex]
+  const currentPlan = mockPlan[Math.min(plannedIndex, mockPlan.length - 1)]
   const upcomingTopics = mockPlan.slice(plannedIndex + 1).map(p => p.topic)
 
   let aiStatus: AIStatusType = "Ready"
@@ -149,7 +215,14 @@ export function InterviewPage() {
   if (phase === "loading") aiStatus = "Evaluating response..."
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col relative">
+      {/* MOCK MODE INDICATOR */}
+      {env.USE_MOCK_DATA && (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-secondary px-3 py-1 text-[10px] font-semibold text-secondary-foreground uppercase tracking-wider opacity-60 pointer-events-none z-50">
+          Preview Mode
+        </div>
+      )}
+
       <InterviewHeader 
         currentQuestionIndex={plannedIndex} 
         totalQuestions={mockPlan.length} 

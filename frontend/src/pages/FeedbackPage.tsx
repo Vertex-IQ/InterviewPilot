@@ -21,11 +21,22 @@ import { candidates } from "../lib/data"
 export function FeedbackPage() {
   const navigate = useNavigate()
   const [candidateId, setCandidateId] = useState<string | null>(null)
+  const [realFeedback, setRealFeedback] = useState<any>(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const cid = params.get("candidateId") ?? mockFeedback.candidateId
     setCandidateId(cid)
+    
+    // Check if we have real feedback from the interview session
+    const stored = sessionStorage.getItem("interview_feedback")
+    if (stored) {
+      try {
+        setRealFeedback(JSON.parse(stored))
+      } catch (e) {
+        console.error("Failed to parse real feedback", e)
+      }
+    }
   }, [])
 
   // Resolve candidate name from data, fallback gracefully
@@ -34,10 +45,23 @@ export function FeedbackPage() {
   const resolvedId = candidateId ?? mockFeedback.candidateId
 
   // Use a safe fallback: for any candidate ID, show same mock feedback
-  const fb = mockFeedback
+  // If real feedback is provided, adapt it as best we can (though backend schema is simpler)
+  const fb = realFeedback ? {
+    ...mockFeedback,
+    summary: realFeedback.summary || mockFeedback.summary,
+    strengths: realFeedback.strengths ? realFeedback.strengths.map((s: string) => ({ icon: "check", title: "Strength", description: s })) : mockFeedback.strengths,
+    improvements: realFeedback.gaps ? realFeedback.gaps.map((g: string) => ({ title: "Area for Improvement", description: g, priority: "Medium" })) : mockFeedback.improvements,
+    recommendations: realFeedback.next ? realFeedback.next.map((n: string, i: number) => ({ priority: i + 1, topic: "Next Step", reason: "", action: n })) : mockFeedback.recommendations
+  } : mockFeedback
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      {/* MOCK MODE INDICATOR */}
+      {(!realFeedback) && (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-secondary px-3 py-1 text-[10px] font-semibold text-secondary-foreground uppercase tracking-wider opacity-60 pointer-events-none z-50">
+          Preview Mode (Mock Feedback)
+        </div>
+      )}
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 sm:py-14">
         
         {/* Back navigation */}

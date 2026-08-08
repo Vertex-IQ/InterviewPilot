@@ -24,12 +24,19 @@ class BreethMemoryService:
 
     BASE_URL = "https://api.thebreeth.com/v1"
 
+    _UNSET = object()  # sentinel to distinguish "not provided" from "explicitly None"
+
     def __init__(
         self,
-        api_key: Optional[str] = None,
+        api_key: Optional[str] = _UNSET,
         group_id: Optional[str] = None,
     ):
-        self._api_key = api_key or settings.BREETH_API_KEY
+        # If api_key was explicitly passed (including None), use it as-is.
+        # If not passed at all (_UNSET), fall back to settings.
+        if api_key is BreethMemoryService._UNSET:
+            self._api_key = settings.BREETH_API_KEY
+        else:
+            self._api_key = api_key
         self._group_id = group_id or settings.BREETH_GROUP_ID
         self._enabled = bool(self._api_key)
 

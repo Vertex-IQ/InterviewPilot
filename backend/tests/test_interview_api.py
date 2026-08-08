@@ -1,8 +1,10 @@
 import pytest
+from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 from app.main import app
 from app.models.interview import InterviewResponse, InterviewFeedback
 from app.memory.session_store import session_store
+from app.services.interview_service import InterviewOrchestrator
 
 client = TestClient(app)
 
@@ -12,70 +14,12 @@ def clear_store():
     session_store.clear_sessions()
     yield
 
+# ─── Pydantic model tests (no backend dependencies) ───
+
 def test_health_endpoint():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "message": "API is running successfully"}
-
-def test_start_interview():
-    response = client.post(
-        "/api/interview",
-        json={
-            "sessionId": "session-new",
-            "candidate": {"member": {"name": "Test Candidate"}}
-        }
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["reply"] == "Welcome. Let's begin your interview."
-    assert data["done"] is False
-    assert "feedback" not in data or data["feedback"] is None
-    
-    assert session_store.session_exists("session-new")
-
-def test_start_duplicate_session():
-    client.post(
-        "/api/interview",
-        json={"sessionId": "session-dup", "candidate": {}}
-    )
-    response = client.post(
-        "/api/interview",
-        json={"sessionId": "session-dup", "candidate": {}}
-    )
-    assert response.status_code == 409
-    assert "already exists" in response.json()["detail"]
-
-def test_continue_interview():
-    client.post(
-        "/api/interview",
-        json={"sessionId": "session-cont", "candidate": {}}
-    )
-    
-    response = client.post(
-        "/api/interview",
-        json={
-            "sessionId": "session-cont",
-            "message": "Here is my answer to the question."
-        }
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["reply"] == "Response received. Interview logic will be connected in the next step."
-    
-    state = session_store.get_session("session-cont")
-    assert len(state.conversation_history) == 1
-    assert state.conversation_history[0].content == "Here is my answer to the question."
-
-def test_continue_unknown_session():
-    response = client.post(
-        "/api/interview",
-        json={
-            "sessionId": "session-unknown",
-            "message": "Hello?"
-        }
-    )
-    assert response.status_code == 404
-    assert "not found" in response.json()["detail"]
 
 def test_missing_session_id():
     response = client.post(
@@ -84,7 +28,7 @@ def test_missing_session_id():
             "message": "Here is my answer to the question."
         }
     )
-    assert response.status_code == 422 # FastAPI validation error for missing required field
+    assert response.status_code == 422  # FastAPI validation error for missing required field
 
 def test_invalid_request_no_message_or_candidate():
     response = client.post(
@@ -93,7 +37,7 @@ def test_invalid_request_no_message_or_candidate():
             "sessionId": "session-invalid"
         }
     )
-    assert response.status_code == 422 # Pydantic model validator error
+    assert response.status_code == 422  # Pydantic model validator error
 
 def test_response_structure_for_done():
     # Test the Pydantic model itself directly to ensure it validates the feedback structure
@@ -110,3 +54,72 @@ def test_response_structure_for_done():
     assert response.done is True
     assert response.feedback.summary == "Good job"
     assert len(response.feedback.strengths) == 1
+
+# ─── Integration tests with mocked orchestrator ───
+
+def test_start_interview():
+    with patch("app.api.interview.get_orchestrator") as mock_get_orch:
+        mock_orch = AsyncMock(spec=InterviewOrchestrator)
+        mock_orch.start_interview.return_value = "What is embeddings?"
+        mock_get_orch.return_value = mock_orch
+
+        response = client.post(
+            "/api/interview",
+            json={
+                "sessionId": "session-new",
+                "candidate": {"id": "CAND-001", "member": {"name": "Test Candidate"}}
+            }
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["reply"] == "What is embeddings?"
+        assert data["done"] is False
+
+def test_start_duplicate_session():
+    with patch("app.api.interview.get_orchestrator") as mock_get_orch:
+        mock_orch = AsyncMock(spec=InterviewOrchestrator)
+        from app.services.interview_service import InterviewOrchestrationError
+        mock_orch.start_interview.side_effect = InterviewOrchestrationError("Session session-dup already exists.")
+        mock_get_orch.return_value = mock_orch
+
+        response = client.post(
+            "/api/interview",
+            json={"sessionId": "session-dup", "candidate": {"id": "CAND-001"}}
+        )
+        assert response.status_code == 400
+        assert "already exists" in response.json()["detail"]
+
+def test_continue_interview():
+    with patch("app.api.interview.get_orchestrator") as mock_get_orch:
+        mock_orch = AsyncMock(spec=InterviewOrchestrator)
+        mock_orch.process_answer.return_value = {"reply": "Follow-up question", "done": False}
+        mock_get_orch.return_value = mock_orch
+
+        response = client.post(
+            "/api/interview",
+            json={
+                "sessionId": "session-cont",
+                "message": "Here is my answer to the question."
+            }
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["reply"] == "Follow-up question"
+        assert data["done"] is False
+
+def test_continue_unknown_session():
+    with patch("app.api.interview.get_orchestrator") as mock_get_orch:
+        mock_orch = AsyncMock(spec=InterviewOrchestrator)
+        from app.services.interview_service import InterviewOrchestrationError
+        mock_orch.process_answer.side_effect = InterviewOrchestrationError("Session session-unknown not found.")
+        mock_get_orch.return_value = mock_orch
+
+        response = client.post(
+            "/api/interview",
+            json={
+                "sessionId": "session-unknown",
+                "message": "Hello?"
+            }
+        )
+        assert response.status_code == 400
+        assert "not found" in response.json()["detail"]
