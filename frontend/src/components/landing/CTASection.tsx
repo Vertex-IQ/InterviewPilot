@@ -13,13 +13,12 @@ export function CTASection() {
             Ready to see how you really perform?
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Take an interview shaped around what you've learned — and get
-            structured, actionable feedback.
+            Take a technical interview shaped around what you've learned.
           </p>
           <div className="mt-8">
             <Button
               size="lg"
-              onClick={() => navigate("/interview")}
+              onClick={() => navigate("/candidates")}
               className="gap-2"
             >
               Start Interview

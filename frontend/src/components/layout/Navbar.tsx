@@ -41,7 +41,7 @@ export function Navbar() {
         {/* Desktop right */}
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle />
-          <Button size="sm" onClick={() => navigate("/interview")}>
+          <Button size="sm" onClick={() => navigate("/candidates")}>
             Start Interview
           </Button>
         </div>
@@ -76,7 +76,7 @@ export function Navbar() {
             >
               Capabilities
             </button>
-            <Button size="sm" className="w-full mt-1" onClick={() => { setMobileOpen(false); navigate("/interview") }}>
+            <Button size="sm" className="w-full mt-1" onClick={() => { setMobileOpen(false); navigate("/candidates") }}>
               Start Interview
             </Button>
           </nav>

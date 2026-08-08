@@ -26,14 +26,17 @@ export function Footer() {
             <button onClick={() => scrollTo("how-it-works")} className="transition-colors hover:text-foreground cursor-pointer">
               How it works
             </button>
-            <button onClick={() => navigate("/interview")} className="transition-colors hover:text-foreground cursor-pointer">
+            <button onClick={() => scrollTo("capabilities")} className="transition-colors hover:text-foreground cursor-pointer">
+              Capabilities
+            </button>
+            <button onClick={() => navigate("/candidates")} className="transition-colors hover:text-foreground cursor-pointer">
               Start Interview
             </button>
           </nav>
         </div>
 
         <div className="mt-6 text-center text-xs text-muted-foreground sm:text-left">
-          AI-powered technical interviews.
+          AI-powered technical interviews that adapt to you.
         </div>
       </div>
     </footer>

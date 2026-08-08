@@ -39,7 +39,7 @@ export function HeroSection() {
             <div className="animate-fade-in-up animation-delay-400 mt-8 flex flex-wrap gap-3">
               <Button
                 size="lg"
-                onClick={() => navigate("/interview")}
+                onClick={() => navigate("/candidates")}
                 className="gap-2"
               >
                 Start Interview

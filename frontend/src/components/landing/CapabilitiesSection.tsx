@@ -10,32 +10,32 @@ import {
 const capabilities = [
   {
     icon: BookOpen,
-    title: "Curriculum-Aware Generation",
+    title: "Curriculum-aware question generation",
     description: "Questions are derived from the candidate's actual syllabus and completed topics.",
   },
   {
     icon: RotateCw,
-    title: "Multi-Turn Reasoning",
+    title: "Multi-turn conversation",
     description: "The AI maintains context across the entire conversation for coherent, progressive questioning.",
   },
   {
     icon: GitBranch,
-    title: "Adaptive Follow-Ups",
+    title: "Adaptive follow-up questions",
     description: "Shallow answers trigger deeper probing; strong answers allow the interview to advance.",
   },
   {
     icon: Database,
-    title: "Candidate Memory",
+    title: "Candidate context",
     description: "Key insights — strengths, gaps, and patterns — are captured and leveraged during the interview.",
   },
   {
     icon: ListChecks,
-    title: "Structured Evaluation",
+    title: "Technical answer evaluation",
     description: "Each answer is scored on correctness, depth, clarity, and practical application.",
   },
   {
     icon: FileText,
-    title: "Personalized Feedback",
+    title: "Structured interview feedback",
     description: "Post-interview reports include specific recommendations grounded in actual performance.",
   },
 ]
@@ -46,7 +46,7 @@ export function CapabilitiesSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            AI Interview Capabilities
+            Built for real technical interviews.
           </h2>
           <p className="mt-3 text-muted-foreground">
             Built on a modular pipeline — every interview is unique, context-aware, and technically rigorous.

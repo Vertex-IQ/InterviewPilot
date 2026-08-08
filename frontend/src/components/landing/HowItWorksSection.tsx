@@ -1,23 +1,23 @@
 const steps = [
   {
     number: "01",
-    title: "Build Your Interview",
-    description: "Candidate progress and curriculum are analyzed to create a personalized interview plan covering relevant topics.",
+    title: "Plan",
+    description: "Candidate progress and curriculum data are used to create a personalized interview plan.",
   },
   {
     number: "02",
     title: "Interview",
-    description: "The AI asks technical questions drawn from your learning journey and adapts based on your responses in real-time.",
+    description: "The AI asks technical questions based on the candidate's learning journey.",
   },
   {
     number: "03",
-    title: "Go Deeper",
-    description: "Weak areas trigger targeted follow-up questions, while confirmed strengths are acknowledged and moved past.",
+    title: "Adapt",
+    description: "Previous answers influence follow-up questions and difficulty.",
   },
   {
     number: "04",
-    title: "Get Feedback",
-    description: "Receive a structured report with specific strengths, areas for improvement, and actionable recommendations.",
+    title: "Feedback",
+    description: "The interview ends with structured strengths, weaknesses, and actionable recommendations.",
   },
 ]
 
