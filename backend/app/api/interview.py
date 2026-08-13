@@ -10,6 +10,9 @@ from app.services.answer_evaluator import AnswerEvaluator
 from app.services.follow_up_generator import FollowUpGenerator
 from app.memory.breeth_memory import breeth_service
 from app.core.llm import llm_service
+from app.api.dependencies import get_current_candidate
+from app.models.user import UserInDB
+from app.services.application_service import ApplicationService
 
 router = APIRouter(prefix="/api/interview", tags=["Interview"])
 
@@ -35,7 +38,8 @@ def get_orchestrator() -> InterviewOrchestrator:
 @router.post("", response_model=InterviewResponse)
 async def handle_interview(
     request: InterviewRequest,
-    orchestrator: InterviewOrchestrator = Depends(get_orchestrator)
+    orchestrator: InterviewOrchestrator = Depends(get_orchestrator),
+    current_user: UserInDB = Depends(get_current_candidate)
 ):
     # START INTERVIEW
     if request.candidate is not None and request.message is None:
@@ -50,6 +54,12 @@ async def handle_interview(
             if not candidate_id:
                 raise HTTPException(status_code=400, detail="candidate_id could not be found in payload")
                 
+            if candidate_id.startswith("APP-"):
+                app_service = ApplicationService()
+                application = app_service.get_application(candidate_id)
+                if not application or application.user_id != current_user.id:
+                    raise HTTPException(status_code=403, detail="Not authorized to interview for this application")
+                    
             first_question = await orchestrator.start_interview(request.sessionId, candidate_id)
             return InterviewResponse(
                 reply=first_question,
@@ -57,6 +67,8 @@ async def handle_interview(
             )
         except InterviewOrchestrationError as e:
             raise HTTPException(status_code=400, detail=str(e))
+        except HTTPException:
+            raise
         except Exception as e:
             raise HTTPException(status_code=500, detail="Internal server error")
     

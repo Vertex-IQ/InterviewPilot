@@ -11,7 +11,7 @@ def test_config_loads_defaults():
         BREETH_API_KEY=None,
     )
     assert s.PROJECT_NAME == "InterviewPilot API"
-    assert s.LLM_MODEL == "gpt-4o-mini"
+    assert s.LLM_MODEL == "llama-3.1-8b-instant"
     assert s.BREETH_GROUP_ID == "interview-pilot"
     assert s.LLM_API_KEY is None
     assert s.BREETH_API_KEY is None

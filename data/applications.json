@@ -1,0 +1,30 @@
+{
+  "applications": [
+    {
+      "id": "APP-02BA71E0",
+      "job_id": "JOB-A70D6ECB",
+      "user_id": "USR-E3838517",
+      "status": "SHORTLISTED",
+      "created_at": "2026-08-13T11:40:39.456687+00:00",
+      "updated_at": "2026-08-13T13:18:23.654226+00:00",
+      "candidate_profile": {
+        "name": "Pallavi123",
+        "email": "pallavi123@gmail.com",
+        "phone": "6304922090",
+        "skills": [],
+        "experience_years": 2,
+        "education": "B.Tech",
+        "projects": [],
+        "location": null,
+        "current_role": null,
+        "work_experience": [],
+        "education_history": [],
+        "project_details": [],
+        "certifications": [],
+        "raw_text": null
+      },
+      "screening_result": null,
+      "resume_path": "C:\\Users\\palla\\OneDrive\\Desktop\\VI_Codathon_2026\\backend\\app\\api\\../../../data/resumes\\b608ac6d-b4b0-47ac-b5ac-ec358d47db4b_QAR-Workbook_AY26-27 (2).pdf"
+    }
+  ]
+}

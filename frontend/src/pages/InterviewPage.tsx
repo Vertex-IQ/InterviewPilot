@@ -44,7 +44,8 @@ export function InterviewPage() {
   // Candidate ID is used implicitly via closure or we can keep it as a ref if needed. 
   // Wait, I am using `cid` directly in startInterview closure. So I don't need to store it in state if it's unused.
   const [, setCandidateId] = useState<string | null>(null)
-  const sessionIdRef = useRef<string>(crypto.randomUUID())
+  const sessionIdRef = useRef<string>("")
+  const hasStartedRef = useRef(false)
   const [phase, setPhase] = useState<InterviewPhase>("loading")
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   
@@ -62,6 +63,8 @@ export function InterviewPage() {
 
   // Initialization
   useEffect(() => {
+    if (hasStartedRef.current) return
+    
     const params = new URLSearchParams(window.location.search)
     const cid = params.get("candidateId")
     if (!cid) {
@@ -69,6 +72,9 @@ export function InterviewPage() {
       setPhase("error")
       return
     }
+    
+    hasStartedRef.current = true
+    sessionIdRef.current = crypto.randomUUID()
     setCandidateId(cid)
     
     if (env.USE_MOCK_DATA) {

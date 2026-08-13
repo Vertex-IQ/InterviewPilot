@@ -38,6 +38,29 @@ class CandidateService:
         return self._load_data()
 
     def get_candidate(self, candidate_id: str) -> Dict[str, Any]:
+        # Handle new Application-based candidates
+        if candidate_id.startswith("APP-"):
+            from app.services.application_service import ApplicationService
+            app_service = ApplicationService()
+            app = app_service.get_application(candidate_id)
+            if not app:
+                raise CandidateNotFoundError(f"Application {candidate_id} not found.")
+            
+            prof = app.candidate_profile
+            # Construct a mock candidate object that the existing system expects
+            return {
+                "member": {
+                    "id": app.id,
+                    "name": prof.name if prof else "Unknown",
+                    "jobRole": "Applied Candidate",
+                    "yearsExperience": prof.experience_years if prof else 0,
+                    "education": prof.education if prof else "Unknown"
+                },
+                "missions": [], # New applications don't have past missions
+                "signals": { "commitDays": 0, "missionsCompleted": 0, "missionsFirstTry": 0 }
+            }
+
+        # Original demo candidate flow
         candidates = self.get_all_candidates()
         for cand in candidates:
             if cand.get("member", {}).get("id") == candidate_id:

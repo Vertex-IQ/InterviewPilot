@@ -5,12 +5,16 @@ import App from './App.tsx'
 import { ThemeProvider } from './theme/ThemeProvider.tsx'
 import { RouterProvider } from './lib/router.tsx'
 
+import { AuthProvider } from './context/AuthContext.tsx'
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="light" storageKey="interview-pilot-theme">
-      <RouterProvider>
-        <App />
-      </RouterProvider>
+      <AuthProvider>
+        <RouterProvider>
+          <App />
+        </RouterProvider>
+      </AuthProvider>
     </ThemeProvider>
   </StrictMode>,
 )

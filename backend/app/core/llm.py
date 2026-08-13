@@ -23,7 +23,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
     def __init__(self, api_key: str, model: str):
         self.api_key = api_key
         self.model = model
-        self.base_url = "https://api.openai.com/v1/chat/completions"
+        self.base_url = "https://api.groq.com/openai/v1/chat/completions"
 
     async def generate(self, prompt: str) -> str:
         headers = {

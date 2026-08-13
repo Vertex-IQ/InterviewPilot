@@ -1,0 +1,46 @@
+{
+  "jobs": [
+    {
+      "title": "jihbv vhj",
+      "description": "bjhvgcfcgvguhjkmn, bj",
+      "required_skills": "bhbjijohbjksnlk",
+      "preferred_skills": "hguhvjbljn",
+      "min_experience": "1",
+      "education": " hipbjk",
+      "job_type": "",
+      "location": "",
+      "id": "JOB-45EC9243",
+      "created_at": "2026-08-13T09:33:06.222721",
+      "created_by": "USR-581E920D",
+      "status": "CLOSED"
+    },
+    {
+      "title": "weqwfgrfnhfbdfvfsedhtgr",
+      "description": "grhtyjrhtgrthy",
+      "required_skills": "hthmyejthw",
+      "preferred_skills": "ghhmf",
+      "min_experience": "1",
+      "education": "B.Tech.BSC,B.COM",
+      "job_type": "rgtgh",
+      "location": "qewdgdfb",
+      "id": "JOB-4EA70AF1",
+      "created_at": "2026-08-13T10:48:33.030242",
+      "created_by": "USR-581E920D",
+      "status": "CLOSED"
+    },
+    {
+      "title": "Full-Stack Developer",
+      "description": "Build and maintain scalable web applications using modern frontend and backend technologies. Collaborate with cross-functional teams to design, develop, test, and deploy high-quality software. Work with APIs, databases, cloud services, and CI/CD pipelines while following best practices for security and performance.",
+      "required_skills": "JavaScript, React, Node.js, Express.js, MongoDB, REST APIs",
+      "preferred_skills": "TypeScript, Docker, AWS, GitHub Actions, Redis",
+      "min_experience": "2",
+      "education": "BS/BTech in Computer Science or related field",
+      "job_type": "Full-time ",
+      "location": " Hyderabad, India / Remote",
+      "id": "JOB-A70D6ECB",
+      "created_at": "2026-08-13T11:21:36.847738",
+      "created_by": "USR-581E920D",
+      "status": "ACTIVE"
+    }
+  ]
+}

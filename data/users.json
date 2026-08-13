@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Padmaja123",
+    "email": "padmaja123@gmail.com",
+    "role": "RECRUITER",
+    "id": "USR-581E920D",
+    "password_hash": "$pbkdf2-sha256$29000$jtF67/3fW6sVwthbqxUC4A$Rhotl8jxv2YZWaLHlIU//IVFWhUPdbvmAEYJO92s5fM",
+    "created_at": "2026-08-13T09:25:24.406129"
+  },
+  {
+    "name": "Pallavi123",
+    "email": "pallavi123@gmail.com",
+    "role": "CANDIDATE",
+    "id": "USR-E3838517",
+    "password_hash": "$pbkdf2-sha256$29000$opSScm7N2Xvvfa9VKkXoHQ$JseUY3LQWooLaT7vfwq./CRyhiIwQyKHoWz3025bHac",
+    "created_at": "2026-08-13T11:31:07.946576"
+  },
+  {
+    "name": "Girish",
+    "email": "girishchieveru@gmail.com",
+    "role": "CANDIDATE",
+    "id": "USR-D6D379E0",
+    "password_hash": "$pbkdf2-sha256$29000$GEPoPWfsfU/pfa8VgpByLg$avMbcafUh0r5ufUL2E18Cxh0BieLqG3R4bJfHV5T5c0",
+    "created_at": "2026-08-13T13:12:58.379578"
+  }
+]

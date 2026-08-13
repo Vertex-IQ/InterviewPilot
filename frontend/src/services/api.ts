@@ -11,10 +11,16 @@ export class ApiError extends Error {
 
 export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${env.API_BASE_URL}${endpoint}`
-  
-  const headers = {
-    "Content-Type": "application/json",
-    ...options.headers,
+  const headers = new Headers(options.headers)
+  const token = localStorage.getItem("token")
+
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`)
+  }
+
+  // Let the browser set multipart boundaries for FormData requests.
+  if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json")
   }
 
   try {

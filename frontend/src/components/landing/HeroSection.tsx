@@ -1,6 +1,6 @@
 import { Badge } from "../ui/Badge"
 import { Button } from "../ui/Button"
-import { ArrowRight, ChevronDown } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useNavigate } from "../../lib/router"
 
 export function HeroSection() {
@@ -39,23 +39,19 @@ export function HeroSection() {
             <div className="animate-fade-in-up animation-delay-400 mt-8 flex flex-wrap gap-3">
               <Button
                 size="lg"
-                onClick={() => navigate("/candidates")}
+                onClick={() => navigate("/login")}
                 className="gap-2"
               >
-                Start Interview
+                Login
                 <ArrowRight className="h-4 w-4" />
               </Button>
               <Button
                 variant="outline"
                 size="lg"
-                onClick={() => {
-                  const el = document.getElementById("how-it-works")
-                  if (el) el.scrollIntoView({ behavior: "smooth" })
-                }}
+                onClick={() => navigate("/register")}
                 className="gap-2"
               >
-                How it works
-                <ChevronDown className="h-4 w-4" />
+                Register
               </Button>
             </div>
           </div>

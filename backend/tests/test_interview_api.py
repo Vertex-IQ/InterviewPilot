@@ -5,6 +5,13 @@ from app.main import app
 from app.models.interview import InterviewResponse, InterviewFeedback
 from app.memory.session_store import session_store
 from app.services.interview_service import InterviewOrchestrator
+from app.api.dependencies import get_current_candidate
+from app.models.user import UserInDB, Role
+
+def override_get_current_candidate():
+    return UserInDB(id="USR-123", name="Test Candidate", email="candidate@example.com", role=Role.CANDIDATE, password_hash="hash", created_at="2026-01-01T00:00:00Z")
+
+app.dependency_overrides[get_current_candidate] = override_get_current_candidate
 
 client = TestClient(app)
 
@@ -58,10 +65,10 @@ def test_response_structure_for_done():
 # ─── Integration tests with mocked orchestrator ───
 
 def test_start_interview():
-    with patch("app.api.interview.get_orchestrator") as mock_get_orch:
+    with patch("app.api.interview.InterviewOrchestrator") as MockOrch:
         mock_orch = AsyncMock(spec=InterviewOrchestrator)
         mock_orch.start_interview.return_value = "What is embeddings?"
-        mock_get_orch.return_value = mock_orch
+        MockOrch.return_value = mock_orch
 
         response = client.post(
             "/api/interview",
@@ -76,11 +83,11 @@ def test_start_interview():
         assert data["done"] is False
 
 def test_start_duplicate_session():
-    with patch("app.api.interview.get_orchestrator") as mock_get_orch:
+    with patch("app.api.interview.InterviewOrchestrator") as MockOrch:
         mock_orch = AsyncMock(spec=InterviewOrchestrator)
         from app.services.interview_service import InterviewOrchestrationError
         mock_orch.start_interview.side_effect = InterviewOrchestrationError("Session session-dup already exists.")
-        mock_get_orch.return_value = mock_orch
+        MockOrch.return_value = mock_orch
 
         response = client.post(
             "/api/interview",
@@ -90,10 +97,10 @@ def test_start_duplicate_session():
         assert "already exists" in response.json()["detail"]
 
 def test_continue_interview():
-    with patch("app.api.interview.get_orchestrator") as mock_get_orch:
+    with patch("app.api.interview.InterviewOrchestrator") as MockOrch:
         mock_orch = AsyncMock(spec=InterviewOrchestrator)
         mock_orch.process_answer.return_value = {"reply": "Follow-up question", "done": False}
-        mock_get_orch.return_value = mock_orch
+        MockOrch.return_value = mock_orch
 
         response = client.post(
             "/api/interview",
@@ -108,11 +115,11 @@ def test_continue_interview():
         assert data["done"] is False
 
 def test_continue_unknown_session():
-    with patch("app.api.interview.get_orchestrator") as mock_get_orch:
+    with patch("app.api.interview.InterviewOrchestrator") as MockOrch:
         mock_orch = AsyncMock(spec=InterviewOrchestrator)
         from app.services.interview_service import InterviewOrchestrationError
         mock_orch.process_answer.side_effect = InterviewOrchestrationError("Session session-unknown not found.")
-        mock_get_orch.return_value = mock_orch
+        MockOrch.return_value = mock_orch
 
         response = client.post(
             "/api/interview",

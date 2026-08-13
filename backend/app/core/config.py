@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # LLM Configuration
     LLM_API_KEY: Optional[str] = None
-    LLM_MODEL: str = "gpt-4o-mini" # default model
+    LLM_MODEL: str = "llama-3.1-8b-instant" # default Groq model
 
     # Breeth Memory Configuration
     BREETH_API_KEY: Optional[str] = None
